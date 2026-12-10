@@ -1,0 +1,112 @@
+﻿类型,文件,定位,断言/问题,判定,处理,依据
+已修正,ai/Transformer架构底层原理与架构设计全解.md,§3.8.5,算术强度 0.5 FLOP/B、差距 600 倍,错误（重复计入字节倍数）,改为 1 FLOP/B、约 300 倍,fp16 每参数 2 字节；同文他处与另两篇均为 1 / ~295
+已修正,ai/Transformer架构底层原理与架构设计全解.md,Q24 公式块,AI=2N/(2N·bytes)≈0.5,错误（同源）,改为 2N/2N=1 FLOP/B,同上
+已修正,ai/Transformer架构底层原理与架构设计全解.md,§8.1 速查表,算术强度 1/bytes≈0.5,错误（同源扩散）,改为 ≈1 FLOP/B,同上
+已修正,io/Reactor&Proactor.md,第11/40/50/60/70/87/93/101 行,图片绝对路径 E:\doc\io\…,失效引用,改为同目录相对路径,图片实际存在
+已修正,"io/Select,Poll,Epoll.md",第186/192 行,图片绝对路径,失效引用,改为相对路径,同上
+已修正,base/SPI.md,第9 行,引用 C:\Users\63198\Desktop\SPI.jpg,失效引用（原图丢失）,改为 Mermaid 关系图并注明原图缺失,按原文语义重绘
+已修正,algorithm/数据结构底层原理与面试题深度解析.md,栈容量段,1MB(Linux)/512KB-1MB(Windows),口径不精确,改为 64 位默认 1MB、32 位 512KB、以 -Xss 为准,HotSpot 平台差异
+已补齐,quant/A股战法量化手册.md,§15.0,只写“按板块查表”无具体规则,遗漏,补 δ 对照表（含生效日期）,主板10%/ST5%/创业板20%/科创板20%/北交所30%/新股前5日不设限
+已修正,quant/股票战法量化模板.xlsx,指标底表 AI/AJ/AK,RSI14 用首日值播种,与手册 Wilder 定义不符,改为 14 日简单均值播种,Excel 实算与 Python Wilder 一致
+已修正,quant/股票战法量化模板.xlsx,指标底表 Z/AA/AB/AC,C-12:C7 非法引用；60 日窗口实为 54 根,隐患+窗口错误,改 INDEX(ROW()-19/-59)，窗口 20/60 日,重算通过
+已修正,quant/股票战法量化模板.xlsx,仓位计算器 B14/B15/B21,股数未按 100 股整手取整,不可下单的数量,加 /100*100 取整与止损方向保护,实算 6666→6600
+已修正,quant/股票战法量化模板.xlsx,条件库 C10,缩量阈值 0.8,与手册 §7 的 0.7 冲突,统一为 0.7,手册为准
+已修正,quant/股票战法量化模板.xlsx,说明 B17-B20,未写播种方式/整手/窗口,口径缺失,同步为最终实现口径,—
+核验通过,（见左）,Transformer §3.8.1,12Ld²≈6.44B，加 embedding≈6.7B,与计算结果一致,"复算值：6,442,450,944",Wolfram/Python 复算
+核验通过,（见左）,Transformer §3.8.2,7B×2T≈8.4e22 FLOPs；A100 150T→15.5 万卡时,与计算结果一致,"复算值：8.40e22；155,556",Wolfram/Python 复算
+核验通过,（见左）,Transformer §3.8.4,7B MHA KV 512KB/token，32K→16GB,与计算结果一致,"复算值：524,288B；16GB",Wolfram/Python 复算
+核验通过,（见左）,Transformer §3.8.4,GQA-8 KV 128KB/token,与计算结果一致,"复算值：131,072B",Wolfram/Python 复算
+核验通过,（见左）,Transformer §3.8.4,MLA 69KB/token，32K→2.2GB，压缩 57×,与计算结果一致,"复算值：69,120B；56.9×",Wolfram/Python 复算
+核验通过,（见左）,Transformer §3.8.6,13B 例 KV 800KB/token，合计≈55GB,与计算结果一致,"复算值：819,200B；26.8GB",Wolfram/Python 复算
+核验通过,（见左）,Agent 手册,0.95×0.7^10≈2.7%,与计算结果一致,复算值：2.68%,Wolfram/Python 复算
+核验通过,（见左）,Agent 手册,1-0.95³≈14%,与计算结果一致,复算值：14.26%,Wolfram/Python 复算
+核验通过,（见左）,Agent 手册,缓存 prefill 540K vs 48K ≈11 倍,与计算结果一致,复算值：11.25×,Wolfram/Python 复算
+核验通过,（见左）,深度学习 §5/速查表,A100 312/2.04≈153；H100 989/3.35≈295,与计算结果一致,复算值：152.94；295.22,Wolfram/Python 复算
+核验通过,（见左）,数据结构,B+树扇出 16384/14≈1170，三层≈2.2 亿,与计算结果一致,"复算值：1,170；2.23e8",Wolfram/Python 复算
+核验通过,（见左）,数据结构,62^7≈3.5 万亿,与计算结果一致,"复算值：3,521,614,606,208",Wolfram/Python 复算
+核验通过,（见左）,位运算专题,HLL 16384×6bit=12KB，误差 0.81%,与计算结果一致,"复算值：12,288B；0.8125%",Wolfram/Python 复算
+核验通过,（见左）,机器学习 §6.1.5,DeepSeek-V3 6×37B×14.8T≈3.3e24；MFU≈33%,与计算结果一致,复算值：3.286e24；3.29e14；33%,Wolfram/Python 复算
+核验通过,（见左）,机器学习 §6.2.1,70B bf16 140GB/3.35TB/s≈42ms→24tok/s,与计算结果一致,复算值：41.8ms；23.9tok/s,Wolfram/Python 复算
+核验通过,（见左）,深度学习 §5,8×4096×4096 fp16=256MiB，读写≈0.26ms,与计算结果一致,复算值：268MB；0.263ms,Wolfram/Python 复算
+核验通过,（见左）,数据结构,红黑树高 2log2(2e7)≈48,与计算结果一致,复算值：48.5,Wolfram/Python 复算
+核验通过,（见左）,模板,凯利 f*=p-q/b，半凯利 8.75%,与计算结果一致,复算值：0.175；8.75%,Wolfram/Python 复算
+核验通过,（见左）,算法各篇,LC 题号—题名映射（抽样 60 条）,与计算结果一致,复算值：全部正确,Wolfram/Python 复算
+待标注,（见左）,数据结构 §1,数组 4MB 顺序读 0.5–1ms,机器相关,建议标注实测环境,
+待标注,（见左）,机器学习 §6.2,实际算力利用率 ~0.3%,理论值易误读,改为“理论上限 1/295”,
+待标注,（见左）,深度学习 §12,MegaScale MFU 55.2%,论文值,补 SIGCOMM'24 出处,
+待标注,（见左）,MQ 篇,Kafka 数千分区拐点,集群相关,标注经验值,
+待标注,（见左）,大数据篇,HBase region 默认 2GB/10GB,版本相关,注明版本,
+待标注,（见左）,架构/K8s,Tomcat 200 线程 / etcd quota 2GB,版本相关,注明适用版本,
+待标注,（见左）,算法各篇,Java 线程栈 512KB–1MB（多处）,平台相关,统一为 64 位 1MB，以 -Xss 为准,
+待标注,（见左）,机器学习 §6.1,预训练 MFU 40%–55% 优秀,经验区间,注明适用条件,
+遗漏,docker&k8s/docker scheme.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,docker&k8s/helm.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,docker&k8s/jfrog.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,docker&k8s/spinnaker.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,language/ruby/Ruby.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,Model of thinking/熵.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,standard/Servlet.md,整篇,0 字节空文件,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,base/IO.md,整篇,仅标题/提纲,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,interview/注册中心.md,整篇,仅标题/提纲,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,SourceCode/Spring.md,整篇,仅标题/提纲,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,docker&k8s/Docker.md,整篇,仅标题/提纲,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,README.md,整篇,仅标题/提纲,内容缺失（已于 2026-12-07 补写）,"补写为完整文档，见本表""遗漏补写""段",结构对齐同目录主干文
+遗漏,thread/thread.md,第7/222 行,img/01_02.jpg、img/01_04.jpg 不存在,原图缺失,保留引用，待补原图,目录内只有 img.png
+遗漏补写,README.md,整篇,全库导航,已补写,目录地图+4条主线+维护约定+缺口表,93篇分布
+遗漏补写,docker&k8s/docker scheme.md,整篇,存储与网络方案,已补写,overlay2/COW/5类driver/iptables,与Docker.md、k8s文分工
+遗漏补写,docker&k8s/Docker.md,整篇,速查与索引,已补写,架构四组件+命令+路线,—
+遗漏补写,docker&k8s/helm.md,整篇,Helm 全链路,已补写,Chart/模板/values优先级/3-way merge/hooks,—
+遗漏补写,docker&k8s/jfrog.md,整篇,制品仓库,已补写,三层模型/去重/权限/AQL/晋级,—
+遗漏补写,docker&k8s/spinnaker.md,整篇,持续交付平台,已补写,11微服务/5策略/Kayenta/Argo对比,—
+遗漏补写,standard/Servlet.md,整篇,Servlet+Tomcat,已补写,版本谱系/生命周期/线程安全/异步/线程模型,—
+遗漏补写,language/ruby/Ruby.md,整篇,Ruby 速查索引,已补写,语法/对象模型/GVL/Bundler/Rails/10坑,指向204KB深文
+遗漏补写,Model of thinking/熵.md,整篇,熵的三个定义与用法,已补写,热力学/信息/换算/交叉熵KL/隐喻边界,—
+遗漏补写,interview/注册中心.md,整篇,五方案对比,已补写,对比表/CAP/摘除延迟/决策树,指向185KB深文
+遗漏补写,SourceCode/Spring.md,整篇,Spring 启动链路,已补写,refresh12步/生命周期/三级缓存/AOP/MVC,指向506KB深文
+遗漏补写,base/IO.md,整篇,系统IO原理,已补写,read四步/VFS/FD/pagecache/mmap/网络IO,指向io三篇
+遗漏补写,repo/nosql/redis/Redis.md,整篇,集群四问,已补写,ASK/MOVED/16384理由/槽vs映射/扩缩容,原四问全部作答
+遗漏补写,algorithm/idea.md,整篇,算法思想总纲,已补写,六形态/七范式/映射表/复杂度反推,索引14篇专题
+遗漏补写,work/security.md,整篇,安全基线,已补写,11条落地/OWASP映射/密钥/供应链/自检,—
+遗漏补写,quant/A股战法量化手册.md,第36-38节,交易成本/样本外/统计功效,已补齐,费率表+成本公式+滑点模型+压力测试；purged K-Fold；Y≈4/SR²,与手册原口径一致
+遗漏补写,algorithm/算法面试核心知识体系.md,第13章,回溯与剪枝（子集/排列/组合/N皇后/解数独）全库无成章教学,已补写,9题：78/90、46/47、39/40、22、51、37；含去重三写法与位运算N皇后,关键词核验：回溯117次均在DP输出/DFS片段
+遗漏补写,algorithm/算法面试核心知识体系.md,第14章,有权图（最短路/MST/二分图）缺失,已补写,5题：743/787/1334/1584/785；含Dijkstra失效反例与Floyd的k必须在最外层,第8章仅到网格BFS与拓扑
+遗漏补写,algorithm/算法面试核心知识体系.md,第15章,字符串匹配仅12.5一行提及,已补写,5题：28/459/187/214/1032；KMP前缀函数+滚动哈希+AC自动机,12.4已有Manacher，本章交叉引用不重复
+遗漏补写,algorithm/数学与工程常考专题.md,整篇,数论/排序家族/随机化/海量数据/限流·跳表,已补写,6章：GCD与筛法、组合数与矩阵快速幂、Nim；计数/基数/外部排序与稳定性；水塘抽样/洗牌/拒绝采样/380；布隆与位图；令牌桶/时间轮/跳表,布隆误判率(1-e^-0.7)^7=0.82%（Wolfram复算）
+已修正,algorithm/算法面试核心知识体系.md,标题与§0,题量三处矛盾（75/60/74小节）,口径不一致,统一为94道·16专题；目录表合计95条目去重94,实跑计数：90小节+5复合题号=95条目
+已修正,algorithm/算法面试核心知识体系.md,全量知识地图D4,416/221/188标为状态压缩DP,标注错误,拆为0-1背包416、状态机DP 121/122/188、坐标型DP 221,三题实际模型分别为背包/状态机/坐标型
+已修正,algorithm/算法面试核心知识体系.md,全量知识地图,缺字符串/贪心/位运算分支,不完整,新增H搜索与枚举、I字符串与匹配、J数学与工程三分支,与16章结构对齐
+已修正,algorithm/算法面试核心知识体系.md,总复习章节号,第13章与新增第13章冲突,重编号,总复习改为第16章，13.1-13.10→16.1-16.10，交叉引用同步,全文已无## 13.残留
+遗漏补写,language/java/Java语言核心与进阶特性.md,整篇,Java 语言层缺失（泛型/反射/代理/注解/String/equals/序列化/Stream/新特性）,已补写,16章849行；泛型擦除四证据+PECS、JDK/CGLIB分界、try-with-resources的suppressed、反序列化漏洞,泛型擦除仅6次、Stream API仅3次均为他文顺带提及
+遗漏补写,SourceCode/设计模式与框架落地.md,整篇,设计模式无成篇（单例模式全文1次）,已补写,7章370行；23种按变化点归类、6个手写模式、框架落地地图、反模式三判据,全库"设计模式"20次散落在Spring/架构文中
+巡检通过,repo/db/mysql/MySQL底层原理与大厂面试题全解.md,全篇,数据库域是否有结构缺失,无缺口,10章覆盖页/索引/事务锁/日志/BP/优化/高可用/题库,逐章核对##目录
+巡检通过,repo/nosql/redis/Redis底层原理与国内大厂面试全解.md,第8章,缓存三大问题是否缺失,无缺口,8.1-8.4已成章（穿透/击穿/雪崩、一致性、分布式锁、大key热key）,关键词"缓存雪崩"仅2次但他文已完整覆盖，属词频误判
+巡检通过,分布式系统知识全景与大厂面试题精解.md,全篇,分布式与框架域是否有结构缺失,无缺口,15章覆盖CAP/时钟/分片/共识/分布式事务/锁/MQ/LB/熔断/微服务/网关/追踪/题库,逐章核对##目录
+巡检结论,—,全库,汇编/编译、Jenkins/SonarQube、Kafka独立篇、前端语言,不补写,边缘主题或已有覆盖，避免低价值填充与口径分裂,见报告11.3的四条理由
+遗漏补写,language/go/Go工程生态与框架实战.md,整篇,Go 生态层零覆盖（Gin/GORM/go-zero/Kratos/Kitex 全库 0 次；gRPC 241 次全在 Java 语境）,已补写,10部分1067行：net/http危险默认值、Gin三机制与Context池坑、六框架对比、gRPC四拦截器/balancer、GORM七坑、etcd三坑、MVS、优雅退出三不管、GOMAXPROCS容器感知,36题生态题库；与语言篇边界双处声明
+核验通过,language/go/Go语言底层原理与大厂面试题库.md,全篇,Go 语言与运行时是否有缺口,无缺口,3760行/9部分/65题+3手写：类型布局·分配器·GC·GMP·并发原语·编译优化·pprof/trace,全库质量最高的单篇之一
+方法论修正,audit/verify_docs.py,词频统计,不区分大小写的关键词统计会误判覆盖,已记录,Gin 误命中58篇（begin/engine）、ent 同类问题更严重；须加词边界+大小写,见报告12.1
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§2.7+年表,unsafe API 版本错误：称 1.17 起提供 String/StringData/SliceData,已改,拆为 1.17（Add/Slice）与 1.20（String/StringData/SliceData）,go1.20 release notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§6.4,mid-stack inlining 标注 1.20+ 有误,已改,实际自 1.12 起逐步放开（当年 notes：包装函数开始内联）；1.20 是 PGO 预览,go1.12/go1.20 notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§6.4,内联预算“1.12 从 60 提到 80”无出处；//go:inline 不存在,已改,删版本归因只留数值80；明确只有 //go:noinline,实现细节
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§3.4.6+Q28+年表,Green Tea GC 只写到 1.25 实验，漏 1.26 转默认,已改,1.25实验→1.26默认（nogreenteagc，1.27移除）；量级10%-40%；向量指令再省~10%,go1.26 notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§5.7,sync.Map 只讲 read/dirty 双 map，未反映 1.24 hash-trie,已改,结构标注≤1.23；补1.24并发hash-trie（nosynchashtriemap）、无ramp-up、disjoint key写不争用,go1.24 notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§5.2,1.24 mutex 优化表述含糊,已改,精确为 runtime 内部 spinbit mutex，sync.Mutex 语义未变,go1.24 notes
+遗漏补写,language/go/Go语言底层原理与大厂面试题库.md,§3.5+Q42,无 goroutine 泄露专用工具,已补,goroutineleak profile（1.26实验/1.27 GA，/debug/pprof/goroutineleak），可达性判定，不用时零开销,go1.26/go1.27 notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,Q41,GOMAXPROCS 1.25 描述不完整,已补,min(核数,limits.cpu)不看requests；updatemaxprocs周期更新；手动设置使两行为失效；SetDefaultGOMAXPROCS,go1.25 notes
+已修正,language/go/Go语言底层原理与大厂面试题库.md,§2.1,伪共享“Go 用128填充”不准,已改,CacheLinePadSize 按架构64/128；用户侧pad128为保守覆盖,runtime 实现
+遗漏补写,language/go/Go语言底层原理与大厂面试题库.md,§3.1,缺1.26/1.27分配器演进,已补,1.26 slice底层数组更多场景上栈；1.27 <80B分配尺寸特化（快30%、二进制+60KB），三级缓存骨架未变,go1.26/go1.27 notes
+核验通过,language/go/Go语言底层原理与大厂面试题库.md,全篇,机制类断言与硬数字是否有错,无错,抽样12项：GC25%/负载因子6.5/maxSmallSize32KB/heapArena64MB/栈2KB/512KB采样/1ms饥饿/9+15寄存器/defer≤8/256阈值/abortIndex63,逐条对齐 release notes
+遗漏补写,language/python/Python工程生态与框架实战.md,整篇,Python 生态层零覆盖（pytest/Pydantic/Celery/uvicorn/gunicorn/venv 全库 0；FastAPI 1、Flask 1、Django 2 均顺带）,已补写,11部分915行：WSGI/ASGI对比、Flask三上下文/async语法糖/preload风险、Django中间件顺序/N+1/CONN_MAX_AGE、FastAPI线程池与Depends、SQLAlchemy2.0与加载策略、Alembic盲区、Celery语义、依赖四代、py-spy、gunicorn/uvicorn模型,36题生态题库；含连接数“实例×worker×pool”算术
+已修正,language/python/Python底层原理与大厂面试题精讲.md,§5.5,自由线程性能数字错位：称 3.13 单线程开销 5-10%,已改,3.13 为25%-40%，3.14（PEP779）才降到5%-10%；加“常见误传”提示,Python 3.14 what's new / PEP 779
+已修正,language/python/Python底层原理与大厂面试题精讲.md,§5.5+§10.6,版本停在3.13：子解释器、JIT、导入系统未跟进,已补,3.14 PEP734 标准库concurrent.interpreters；3.14内置实验JIT+3.15提升幅度；3.15 PEP810惰性导入、PEP686 UTF-8默认,3.14/3.15 release notes
+遗漏补写,language/python/Python底层原理与大厂面试题精讲.md,第3章,缺 GC 版本提醒（3.14曾改增量GC）,已补,3.14.0-3.14.4增量GC→3.14.5回退分代；“3.14改增量”是最广的错误版本知识,Python 3.14.5 release notes
+遗漏补写,language/ruby/Ruby工程生态与框架实战.md,整篇,Ruby 生态层零覆盖（Kamal/Solid Queue/Solid Cache/Propshaft/Thruster/Hotwire/Turbo/Stimulus/Action Cable/importmap/Capistrano/rbenv/FactoryBot/Devise/Sorbet/RBS 全库 0；Sidekiq 6、Puma 8、RSpec 3 均顺带提及）,已补写,11部分1228行：Rack协议与中间件栈、Rails8新默认栈、ActiveRecord深水区（三种预加载/嵌套事务/锁/连接池乘法/不停机迁移）、Solid Queue的SKIP LOCKED与幂等、Continuations、缓存四层与Solid Cache/Cable、Hotwire与Propshaft、Puma/Thruster/Kamal部署、Local CI、漏洞面与容量估算,36题生态题库；Rails 8.0/8.1 release notes、Ruby 4.0 release notes
+已修正,language/ruby/Ruby底层原理与大厂面试题库.md,文首,版本基准停在 3.0~3.4,已改,改为 3.3~4.0；标注 4.0（2025-12-25）带 Ruby::Box 与 ZJIT,Ruby 4.0.0 Released
+已修正,language/ruby/Ruby底层原理与大厂面试题库.md,§0 图 + §8.1,称 Prism 自 3.3 起默认,已改,Prism 3.3 仅随包提供、3.4 才默认；补 --parser=parse.y 回退,Ruby 3.4 release notes（Feature #20564）
+已修正,language/ruby/Ruby底层原理与大厂面试题库.md,§8.3,称 YJIT "3.3/3.4 逐步默认开启",已改,YJIT 至今默认关闭，需 --yjit/RUBY_YJIT_ENABLE=1；加“常见误传”提示,Ruby 4.0 rubycmd 文档（yjit default: disabled）
+已修正,language/ruby/Ruby底层原理与大厂面试题库.md,§8.3,RJIT 标 3.3+ 且未提移除,已改,RJIT 3.2 引入、3.5 移除（--rjit 与 RubyVM::RJIT 删除）；补 ZJIT 行（4.0，需 Rust 1.85+）,Feature #21116、Ruby 3.5 changes、Ruby 4.0 release notes
+遗漏补写,language/ruby/Ruby底层原理与大厂面试题库.md,§7,缺 4.0 Ractor API 变更,已补,Ractor::Port 为收发原语；yield/take/close_incoming/close_outgoing 已删除；shareable_proc 与 join/value,Ruby 4.0 release notes
+已修正,language/ruby/Ruby.md,十、坑5,裸 rescue 语义写反（称会捕获 StandardError 之外的一切）,已改,裸 rescue 只捕获 StandardError，真问题是吞掉 NoMethodError 等 bug；捕信号须显式 rescue Exception,Ruby 异常继承结构
+已重写,language/ruby/RubyAndRails.md,整篇,Rails 4/5 时代提纲：before_filter（5.0 已删）、Sprockets/CoffeeScript、Sidekiq 为默认后端,已重写,86 行 Rails 8 版骨架：Puma→Thruster→Rack→中间件→路由链路、AR 四坑、Propshaft/importmap 对照、Local CI 与 Kamal 命令,Rails 8.0/8.1 release notes
+遗漏补写,language/四语言栈工程横向对账表.md,整篇,缺跨栈横向对照：连接池默认值/公式、停机窗口、任务模型、构建与观测无法横向比较,已补写,14节约286行：并发模型、Web服务器默认值、连接池七参数对照与统一公式、优雅停机、异步任务、缓存与实时、构建镜像、观测工具、版本基线、三公式与DB预算倒推、跨语言八坑、四种答法,四栈官方文档 + 本库四篇生态文比对
+已修正,language/python/Python工程生态与框架实战.md,§4.1 + Q9 + Q33,连接数按 pool_size×workers 计算（例：5×8=40），漏算 max_overflow,已改,改为 (pool_size+max_overflow)×workers：默认 (5+10)×8=120 已超示例 DB 上限 100；加“低估2-3倍”提示,SQLAlchemy 文档（pool_size=5, max_overflow=10 默认值）

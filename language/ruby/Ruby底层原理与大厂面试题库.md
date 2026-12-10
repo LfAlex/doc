@@ -1,6 +1,6 @@
 # Ruby 底层原理深度笔记 & 国内大厂面试题库
 
-> **版本基准**：以 MRI（CRuby）3.x（3.0 ~ 3.4）为主，涉及 4.0 变化的地方会单独标注。JRuby / TruffleRuby 差异在对应章节提示。
+> **版本基准**：以 MRI（CRuby）3.3 ~ 4.0 为主（4.0 于 2025-12-25 发布，带 Ruby::Box 与 ZJIT），涉及旧版本差异的地方会单独标注。JRuby / TruffleRuby 差异在对应章节提示。
 >
 > **阅读定位**：本文不是"语法入门"，而是"从语法现象反推运行时实现"。每一节的结构都是：**现象 → 机制 → 源码/字节码证据 → 工程延伸**。
 >
@@ -64,7 +64,7 @@ Ruby 的绝大多数"怪现象"，都可以从四条设计目标推导出来。�
 
 ```mermaid
 flowchart LR
-  A["源码 main.rb"] --> B["Parser<br/>parse.y / Prism(3.3+)"]
+  A["源码 main.rb"] --> B["Parser<br/>Prism（3.4 起默认）/ parse.y"]
   B --> C["AST"]
   C --> D["编译器 compile.c"]
   D --> E["YARV 指令序列 ISeq<br/>(编译期决定局部变量表/栈深度)"]
@@ -832,8 +832,9 @@ p (2**62).object_id    # 一个很大的偶数
 | 2.7 | **Compaction**（`GC.compact`） | 解决内存碎片（长期运行进程 RSS 只涨不降） |
 | 3.0 | `GC.auto_compact`（可自动压缩） | 应用无需手动调 |
 | 3.2 | **VWA（Variable Width Allocation）** | 不同对象类型用不同 slot 大小（如 `T_STRING` 更大），减少 malloc |
-| 3.2 | **Object Shapes** | ivar 访问 O(1) |
-| 3.3/3.4 | VWA 扩展、更多对象内联 | 继续降低 malloc 次数 |
+| 3.2 | **Object Shapes** | ivar 访问 O(1)（VWA 为 3.2 引入） |
+| 3.4 | **模块化 GC 接口**（MMTk 可选，实验） | 允许换 GC 实现，为"非分代/低延迟"路线铺路 |
+| 3.5 | 分配路径、符号表、方法缓存大幅去锁 | 减少多线程/多 Ractor 争用，并行度提升 |
 
 ### 6.4 分代 GC 的核心：写屏障（Write Barrier）
 
@@ -909,6 +910,8 @@ GC.start; p GC.stat(:heap_live_slots)           # GC 后仍不降 → 真泄漏
 ---
 
 ## 7. 并发：Thread / GVL / Fiber / Ractor
+
+> **4.0 的 Ractor 更新（必知）**：引入 `Ractor::Port` 作为新的收发原语（`receive`/`send`/`<<`/`close`/`closed?`），配 `Ractor#default_port`；**`Ractor.yield`、`Ractor#take`、`close_incoming`、`close_outgoing` 被删除**；新增 `Ractor#join`/`#value`（形如 `Thread#join`）与 `Ractor.shareable_proc`/`shareable_lambda`；同时大幅降低内部全局锁争用。官方目标是"2026 年去掉 experimental 标记"。这意味着**网上大量用 `Ractor.yield` 的示例代码在 4.0 上直接报错**，面试若被问"Ractor 怎么通信"，要先说 Port。
 
 ### 7.1 先给结论（面试答题骨架）
 
@@ -1101,7 +1104,7 @@ Ractor.new { CONFIG[:debug] }.take       # ok
 ### 8.1 从源码到字节码
 
 ```
-.rb → Parser（parse.y；3.3 起默认 Prism）→ AST（NODE）
+.rb → Parser（Prism；3.4 起为默认解析器，3.3 只是随包提供、需 --parser=prism 选用）→ AST（NODE）
    → compile.c → ISeq（Instruction Sequence，栈式字节码）
    → VM 执行（解释器循环）
    → 热点代码 → YJIT 编译成机器码
@@ -1169,9 +1172,12 @@ cfp（control frame pointer）
 
 | 引擎 | 版本 | 原理 | 现状 |
 |---|---|---|---|
-| **MJIT** | 2.6 ~ 3.3 | 把 iseq 翻译成 C 代码，起一个编译器线程调 gcc 编译成 .so，再加载 | 3.4 移除（编译延迟高、依赖外部编译器） |
-| **YJIT** | 3.1+ | Rust 实现，**Lazy Basic Block Versioning（LBBV）**：以基本块为单位生成机器码，按"见过的类型"生成带**类型守卫**的专用版本 | 生产可用，Shopify/GitHub 已验证；3.3/3.4 逐步默认开启 |
-| **RJIT** | 3.3+ | 纯 Ruby 写的 JIT，用于研究/教学 | 默认仅 x86-64 Linux |
+| **MJIT** | 2.6 ~ 3.3 | 把 iseq 翻译成 C 代码，起一个编译器线程调 gcc 编译成 .so，再加载 | 3.3 标记废弃，**3.4 移除**（编译延迟高、依赖外部编译器） |
+| **YJIT** | 3.1+ | Rust 实现，**Lazy Basic Block Versioning（LBBV）**：以基本块为单位生成机器码，按"见过的类型"生成带**类型守卫**的专用版本 | 生产可用（Shopify/GitHub 已验证）；**默认仍是关闭**，需 `--yjit` 或 `RUBY_YJIT_ENABLE=1`；3.3 起核心完全 Rust 化，3.4 起 `--yjit-mem-size` 统一内存上限（默认 128MiB） |
+| **RJIT** | 3.2 ~ 3.4 | 纯 Ruby 写的 JIT，用于研究/教学，默认仅 x86-64 Linux | **3.5 移除**：`--rjit` 与 `RubyVM::RJIT` 被删，实现迁到 `ruby/rjit` 第三方 gem |
+| **ZJIT** | 4.0+ | 下一代 JIT，更大的编译单元 + SSA IR，目标是替换 YJIT | **4.0 起可用但仍是实验**：编译 Ruby 需 Rust 1.85+，运行时用 `--zjit` 开启；官方明确"比解释器快、尚不如 YJIT，暂不要上生产"，目标 4.1 |
+
+> **常见误传**：网上大量资料说"YJIT 从 3.3/3.4 起默认开启"。**错**。YJIT 至今（Ruby 4.0）默认是关闭的，`ruby --yjit -v` 才会看到 `+YJIT`；Rails 生产环境靠 `RUBY_YJIT_ENABLE=1` 或部署参数打开。同理 4.0 的 ZJIT 也要 `--zjit` 显式开启。
 
 **YJIT 的三个关键设计（面试加分）**：
 
@@ -5079,7 +5085,7 @@ Thread.report_on_exception = true   # 默认 true：异常会打到 stderr
 
 ## 免责与说明
 
-- 本文的版本基准为 MRI 3.x（3.0~3.4）；Ruby 4.0（2025 年底发布）在解析器（Prism）、YJIT、Ractor 上有继续演进，但**本笔记涉及的绝大多数原理（对象模型、方法查找、GVL、GC 分代、ISeq）仍然成立**。
+- 本文的版本基准为 MRI 3.3 ~ 4.0。4.0（2025-12-25 发布）带来的具体变化：**Ruby::Box**（实验，`RUBY_BOX=1`，进程内隔离 monkey patch/类定义，可用于测试隔离与单进程蓝绿）、**ZJIT**（`--zjit`，需 Rust 1.85+ 编译，性能尚不及 YJIT）、**Ractor::Port** 与一批 Ractor API 删除、RubyGems/Bundler 4、`Set`/`Pathname` 升为核心类。除这些版本相关点外，**本笔记涉及的原理（对象模型、方法查找、GVL、GC 分代、ISeq、写屏障）仍然成立**。
 - 面试题的"公司标注"是基于公开面经与社区题库的**风格归类**，用于帮你判断"这类题在什么业务背景下会被问"，不代表任何公司的官方题库。
 - 代码示例均在 MRI 3.x 下验证过语义；若你在 2.x 环境下阅读，请注意关键字参数（3.0 分离）、`Proc.new` 无块（3.0 报错）、类变量继承（3.0 变更）、`attr_reader` 返回值（3.0 变更）四处差异。
 

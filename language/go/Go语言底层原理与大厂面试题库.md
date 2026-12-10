@@ -1,6 +1,6 @@
 # Go 语言底层原理 · 深度知识体系与大厂高频面试题库
 
-> **版本基准**：以 **Go 1.22 – 1.25** 为主线，正文标注版本差异（例如 1.24 起 `map` 底层换成 Swiss Table）。
+> **版本基准**：以 **Go 1.22 – 1.27** 为主线（1.27 于 2026-08 发布，是目前最新稳定版），正文标注版本差异（例如 1.24 起 `map` 底层换成 Swiss Table，1.26 起 Green Tea GC 成为默认）。
 > **结论来源**：所有机制都能回溯到 `runtime/`、`internal/runtime/`、`cmd/compile/` 里的具体文件与函数，正文给出「文件·函数名」，面试时能说得出出处，比背结论更有说服力。
 > **适用人群**：3–10 年后端 / 基础架构 / 云原生工程师；也适用于以 Go 为主语言的岗位面试准备（字节、腾讯、阿里、美团、滴滴、快手等）。
 > **说明**：第九部分的题目按「公开面经 + 社区流传题库 + 岗位 JD 高频考点」归纳而来，标注的是"该知识点在哪类团队高频出现"，不代表某次具体面试的原题。
@@ -173,7 +173,7 @@ type B struct {   // 16 字节
 
 **优化手段**：按"从大到小"排列字段（`fieldalignment` 工具 / `go vet -fieldalignment`）。**代价**：字段顺序影响可读性，且热字段与冷字段混排会浪费缓存行 —— 高频场景（如 `sync.Pool` 的 `poolLocal`）会用 `pad [128 - unsafe.Sizeof(...)]byte` 显式填充，把热点字段独占缓存行，**避免伪共享（false sharing）**。
 
-> 延伸：伪共享是多核性能杀手。缓存行通常 64B（部分 CPU 128B，所以 Go 用 128 做保守填充）。两个 goroutine 分别写同一缓存行内的不同变量，会导致缓存行在核间来回失效，性能可能掉一个数量级。`runtime` 里 `poolLocal`、`p` 结构、`mheap` 的 `pad` 都是为此。
+> 延伸：伪共享是多核性能杀手。缓存行在主流 x86 / ARM64 上是 64B，在 PowerPC、s390x 上是 128B——所以 runtime 不用硬编码数字，而是用 `internal/runtime/sys.CacheLinePadSize`（按架构取 64 或 128）配合 `CacheLinePad` 结构做填充，`runtime` 里的 `poolLocal`、`p`、`mheap` 都用了它。用户代码若想保守，pad 到 128B 可同时覆盖两种缓存行。两个 goroutine 分别写同一缓存行内的不同变量，会导致缓存行在核间来回失效，性能可能掉一个数量级。
 
 ---
 
@@ -540,7 +540,7 @@ case nil: ...          // 注意 nil case 匹配的是 interface 整体为 nil
 3. 单条表达式内的 `unsafe.Pointer(uintptr(p) + offset)` 是安全的（GC 不会在表达式中间插入），拆成两条语句就不安全；
 4. 用 `runtime.KeepAlive(x)` 延长对象存活到调用点之后（典型场景：`syscall` 传 buffer 指针，函数返回前对象必须活着）。
 
-Go 1.17 起 `unsafe` 包提供了更安全的 API：`unsafe.Add`、`unsafe.Slice`、`unsafe.SliceData`、`unsafe.String`、`unsafe.StringData`，**新代码不要手搓 header**。
+`unsafe` 包里的安全 API 是分两批来的：**Go 1.17** 提供 `unsafe.Add`、`unsafe.Slice`；**Go 1.20** 提供 `unsafe.String`、`unsafe.StringData`、`unsafe.SliceData`。**新代码不要手搓 header**，用这些 API 才能被 vet/检查工具认可。
 
 经典滥用：把 `[]byte` 强转 `string` 做零拷贝，然后底层数组被原地修改 → 违反 string 不可变契约，可能引发诡异的 map 查找失败（hash 与内容不一致）。
 
@@ -572,6 +572,8 @@ Go 1.17 起 `unsafe` 包提供了更安全的 API：`unsafe.Add`、`unsafe.Slice
                     ├ 内存来源：heapArena（64MB 一块）+ mmap / VirtualAlloc
                     └ 归还：scavenger 后台按 GC 节奏 MADV_FREE / MADV_DONTNEED
 ```
+
+> **版本演进补充（1.26 / 1.27）**：① Go 1.26 起编译器能在**更多场景把 slice 的底层数组分配在栈上**（配合逃逸分析，减少堆分配）；② Go 1.27 起小对象分配改为**尺寸特化的分配入口**（size-specialized `mallocgc`），小于 80 字节的分配在部分场景快约 30%，整体分配密集型程序约 1%，代价是二进制增大 60KB 左右（`GOEXPERIMENT=nosizespecializedmalloc` 可关）。这两条说明"分配器的实现一直在改"，但**三级缓存（mcache/mcentral/mheap）与 size class 的骨架没变**——面试仍按骨架答。
 
 ### 核心结构
 
@@ -821,7 +823,7 @@ gc 12 @3.456s 5%: 0.021+1.2+0.015 ms clock, 0.17+0.8/2.1/0+0.12 ms cpu, 42->45->
 | 需要"对象年龄/晋升"管理 | 增加对象头开销、复杂度、调优参数 |
 | 收益是"只扫新生代" | Go 的堆通常不大（微服务常见 100MB–几 GB），全堆并发标记在 25% CPU 预算内可接受 |
 
-**代价（必须说出来）**：全堆标记的成本随**存活对象数**线性增长，超大堆（几十 GB）场景 GC CPU 占比会很高。这正是 **Go 1.25 Green Tea GC（实验性）** 想解决的：通过更好的对象聚合与批处理扫描，提升标记阶段的缓存局部性、降低 GC CPU 开销。另外社区长期在讨论分代方案，但官方态度一直是"收益 < 复杂度成本"。
+**代价（必须说出来）**：全堆标记的成本随**存活对象数**线性增长，超大堆（几十 GB）场景 GC CPU 占比会很高。官方解法是 **Green Tea GC**：Go 1.25 以 `GOEXPERIMENT=greenteagc` 实验形式引入，**Go 1.26 起默认启用**（可用 `GOEXPERIMENT=nogreenteagc` 关闭，该 opt-out 计划在 1.27 移除）。它的收益来自"小对象的标记与扫描按内存局部性聚合、按 CPU 可扩展"，官方给出的量级是**真实程序 GC 开销下降 10%–40%**，并在支持向量指令的较新 x86 平台（Ice Lake / Zen 4 及以后）额外再省约 10%。注意：它**不是分代 GC**，社区长期讨论的分代方案，官方态度仍是"收益 < 复杂度成本"。
 
 ### 3.4.7 值得说出来的细节（加分）
 
@@ -858,7 +860,11 @@ gc 12 @3.456s 5%: 0.021+1.2+0.015 ms clock, 0.17+0.8/2.1/0+0.12 ms cpu, 42->45->
 ③ 比增量：隔 10 分钟抓两份 heap profile，用 -diff_base 对比，只增不减的才是泄露
       go tool pprof -diff_base old.pb new.pb
 ④ 定位持有链：pprof 的 "peek"/"list" 看引用者；goroutine 泄露则看 goroutine profile 的堆栈分布
+⑤ 直接要答案（1.26 起）：`goroutineleak` profile 会由运行时自动判定"永久阻塞且唤醒源不可达"的 goroutine
+      curl :6060/debug/pprof/goroutineleak        # 1.26 实验（GOEXPERIMENT=goroutineleakprofile），1.27 GA
 ```
+
+> **`goroutineleak` 的价值**：普通 goroutine profile 只能告诉你"有多少 G、卡在哪"，需要人判断"这个 G 是不是永远不会醒"。新 profile 用可达性做判定——若 G 阻塞在并发原语 P 上，而 P 从任何可运行 goroutine 出发都不可达，则 P 永远不会被唤醒，G 就是泄露。它**不产生额外运行时开销**（不用时不影响性能），局限是"通过全局变量可达的 P"识别不出来。
 
 **注意**：`pprof heap` 是**采样**的（默认每分配 512KB 采一次，`runtime.MemProfileRate`），小对象泄露可能被低估 → 调低采样率（`GODEBUG=memprofilerate=1` 全采样，开销大）再抓。
 
@@ -1057,7 +1063,7 @@ go tool pprof -goroutine http://:6060/debug/pprof/goroutine  # goroutine 分布
 **GOMAXPROCS 的实战经验（高频开放题）**：
 - CPU 密集型：= 核数（默认即可）。
 - 大量网络 IO：仍然默认即可（阻塞已被 netpoller 消化），不需要调大。
-- 容器里 CPU limit 与 request 不一致时，老版本必须用 `automaxprocs` 对齐，否则 P 数远超实际可用核 → 线程调度开销与 GC worker 浪费。**Go 1.25 起官方已默认感知 cgroup CPU 配额**。
+- 容器里 CPU limit 与 request 不一致时，老版本必须用 `automaxprocs` 对齐，否则 P 数远超实际可用核 → 线程调度开销与 GC worker 浪费。**Go 1.25 起官方默认感知 cgroup CPU 带宽限额，并会周期性更新**（详见 Q41）。
 
 ---
 
@@ -1148,7 +1154,7 @@ slow path：若 starving 或 有等待者 → 释放 sema 唤醒队首
 
 **为什么要有饥饿模式**：正常模式下，被唤醒的 goroutine 要经历"gopark → 唤醒 → 上 CPU"的过程，而新来的 goroutine 是热的，往往抢赢 → 等待者可能长期饥饿。1ms 阈值是经验值（远大于一次上下文切换的成本，又足以避免明显的延迟放大）。
 
-> 延伸：Go 1.24 对 mutex 做了小幅优化（减少不必要的原子操作/自旋逻辑调整），但核心的双模式设计未变。面试时说清"为什么正常模式不公平却仍是默认"，比背字段更重要。
+> 延伸：Go 1.24 的 runtime 把**内部锁**换成了新的 spinbit mutex（`GOEXPERIMENT=nospinbitmutex` 可回退），属于运行时自身的性能优化；`sync.Mutex` 的对外语义与"正常/饥饿双模式"设计**没有变**。面试时说清"为什么正常模式不公平却仍是默认"，比背字段更重要。
 
 ## 5.3 RWMutex：读多写少的代价
 
@@ -1316,6 +1322,7 @@ selectgo(cases):
 ## 5.7 sync.Map：为"读多写少、key 稳定"而生
 
 ```go
+// 以下为 ≤ 1.23 的实现（read + dirty 双 map + misses 提升）
 type Map struct {
     mu     Mutex
     read   atomic.Pointer[readOnly]   // 无锁读的快照
@@ -1327,6 +1334,8 @@ type readOnly struct {
     amended bool   // dirty 中是否有 read 里没有的 key
 }
 ```
+
+> **1.24 起实现已更换**：`sync.Map` 改为基于**并发 hash-trie**（`internal/sync` 的 HashTrieMap）实现，可用 `GOEXPERIMENT=nosynchashtriemap` 回退。直接收益是：① 不再有"新 key 需要 ramp-up（misses 累积）才能低冲突读"的过程；② 大 map 上**不相交 key 的写**几乎不互相争用；③ 删除不再依赖 `expunged` 这套延迟清理。下面这套 `read`/`dirty`/`misses` 描述仍然是**面试官最常预期的答案**（因为绝大多数面经基于 ≤1.23），但要补一句"1.24 已换成 hash-trie，双 map 那套进历史"。
 
 **读路径（无锁）**：
 ```text
@@ -1545,11 +1554,11 @@ type _panic struct {
 
 | 项 | 值/机制 |
 |---|---|
-| 预算 | 被内联函数的**代价（cost）** ≤ **80**（Go 1.12 起从 60 提到 80；节点计数，含语句、调用、复杂表达式加权） |
+| 预算 | 被内联函数的**代价（cost）** ≤ **80**（节点计数，含语句、调用、复杂表达式加权；该数值属实现细节，会随版本微调，不要当规范背） |
 | 不可内联的情况 | 含 `for`/`range`/`select`/`defer`（早期）、含 `recover`、含闭包、函数过大、`//go:noinline` |
-| 递归 | 不内联（除自递归的有限深度，1.20+ 有改进） |
-| mid-stack inlining（1.20+） | 允许内联"函数体里包含调用"的函数（原本因含调用语句被拒），显著扩大内联范围 |
-| 强制内联 | `//go:inline`（1.20 提案，未全面落地）→ 目前只有 `//go:noinline` 是稳定指令 |
+| 递归 | 不内联（除自递归的有限深度，近年版本有改进） |
+| mid-stack inlining | 允许内联"函数体里包含调用"的函数（原本因含调用语句被拒）。**从 Go 1.12 起逐步放开**（当年 release notes 明确"只调用另一个函数的包装函数也开始内联"），此后逐年扩大范围——所以"1.20 才支持 mid-stack inlining"是错的 |
+| 强制内联 | 目前**没有** `//go:inline` 指令（相关提案未落地），只有 `//go:noinline` 是稳定可用的 |
 
 ### 为什么内联是"总开关"
 
@@ -1800,17 +1809,19 @@ go tool pprof -alloc_space http://.../heap
 | **1.8** | **混合写屏障**，STW 从 ms 级降到百 µs 级 |
 | 1.11 | `go modules`（工程侧） |
 | **1.14** | **异步信号抢占**（解决长循环饿死）；**open-coded defer**；每 P timer 堆 |
-| **1.17** | **寄存器 ABI**；`unsafe.Add/Slice/String` 等新 API |
-| **1.18** | **泛型**（GC shape stenciling）；slice 扩容新策略（256 阈值 + 25%）；`strings.Clone` |
+| **1.17** | **寄存器 ABI**；`unsafe.Add` / `unsafe.Slice` |
+| **1.18** | **泛型**（GC shape stenciling）；slice 扩容新策略（256 阈值 + 25%）；`strings.Clone`；`unsafe.String/StringData/SliceData` 的前身 API 尚未提供——这三个是 **1.20** 才有 |
 | 1.19 | **`GOMEMLIMIT`**；内存模型文档修订；类型化 `atomic` |
-| **1.20** | **PGO 预览**；mid-stack inlining；`arena` 实验（后移除） |
+| **1.20** | **PGO 预览**（profile-guided inlining，官方基准约 3–4%）；`arena` 实验（后移除） |
 | **1.21** | **PGO GA**；`min/max/clear` 内置函数；`panic(nil)` 语义修正 |
 | **1.22** | **for 循环变量每轮新建**（修复闭包捕获）；调度器公平性改进 |
 | 1.23 | **timer 重写**；`iter` 实验；`unique` 包 |
 | **1.24** | **map 换 Swiss Table**；`weak` 包；泛型类型别名；小对象分配优化 |
-| **1.25** | **Green Tea GC（实验）**；`GOMAXPROCS` 感知 cgroup CPU 配额；`sync.WaitGroup.Go`；`testing/synctest` GA |
+| **1.25** | **Green Tea GC（实验，`GOEXPERIMENT=greenteagc`）**；`GOMAXPROCS` 感知 cgroup CPU 带宽限额并周期性更新；`sync.WaitGroup.Go`；`testing/synctest` GA；`runtime/trace.FlightRecorder` |
+| **1.26** | **Green Tea GC 转为默认**（`GOEXPERIMENT=nogreenteagc` 可关，1.27 移除）；cgo 调用开销降约 30%；64 位平台堆基址随机化；**`goroutineleak` profile（实验）**；更多场景下 slice 底层数组可分配在栈上 |
+| **1.27** | **`goroutineleak` profile GA**（`/debug/pprof/goroutineleak`）；小于 80 字节的分配走尺寸特化 `mallocgc`（部分场景快 30%，二进制 +约 60KB）；`asynctimerchan` 彻底移除；语言层支持**泛型方法** |
 
-> 提示：更晚的版本请以官方 release notes 为准，本表只列"会被面试官当作常识"的节点。
+> 提示：更晚的版本请以官方 release notes 为准（1.26：https://go.dev/doc/go1.26 ，1.27：https://go.dev/doc/go1.27 ）。本表只列"会被面试官当作常识"的节点。
 
 ---
 
@@ -2608,7 +2619,7 @@ GOMEMLIMIT=6GiB GOGC=100 ./app   # 8GB 容器
 3. **对象头开销**：分代需要年龄位/标记位；Go 的对象头很小（主要是 `_type` 指针），加字段会增加全堆内存。
 4. **复杂度与可调参数**：分代意味着"新生代大小、晋升阈值、晋升年龄"等一堆调参，与 Go "开箱即用"的哲学相悖。
 
-**代价（必须说）**：全堆标记的成本随**存活对象数**线性增长。超大堆（几十 GB）场景 GC CPU 占比会很高 —— 这是 **Go 1.25 Green Tea GC（实验）** 的动机：通过更好的对象聚合与批量扫描，提升标记的**缓存局部性**、降低 GC CPU 开销，而不是改分代。
+**代价（必须说）**：全堆标记的成本随**存活对象数**线性增长。超大堆（几十 GB）场景 GC CPU 占比会很高 —— 这是 **Green Tea GC** 的动机：Go 1.25 实验、**1.26 起默认**，通过更好的对象聚合与批量扫描提升标记的**局部性**与 CPU 可扩展性，官方量级是 GC 开销下降 10%–40%，而不是改成分代。
 
 **延伸**：如果面试官追问"那 Go 怎么优化大堆 GC" → 答三件事：① 减少指针密度（noscan 对象、值类型、`[]byte` 代替 `[]*T`）；② 降低分配速率（Pool、复用 buffer、批量处理）；③ 用 `GOMEMLIMIT` + `GOGC` 组合把 GC 成本"预算化"。
 
@@ -2929,7 +2940,9 @@ findRunnable 顺序：
 
 ### Q41 GOMAXPROCS 怎么设？容器坑在哪？★★☆
 
-**结论**：默认 = 逻辑 CPU 核数。**容器里（1.25 之前）**会读到宿主机核数而非 cgroup 配额 → P 数远超实际可用 CPU → 线程过多、GC worker 浪费、调度开销上升。1.25 起官方默认感知 cgroup CPU 配额。
+**结论**：1.25 之前默认 = **逻辑 CPU 核数**（`runtime.NumCPU()`）。**容器里**这会读到宿主机核数而非 cgroup 配额 → P 数远超实际可用 CPU → 线程过多、GC worker 浪费、调度开销上升。**Go 1.25 起**：在 Linux 上默认取 `min(逻辑核数, cgroup CPU 带宽限额)`（对应 K8s 的 `limits.cpu`，**不看 requests**），并且会**周期性更新**（CPU 数或 cgroup 限额变化时重新计算）。
+
+两条 1.25 的新行为都可以关掉：`GODEBUG=containermaxprocs=0`（关容器感知）、`GODEBUG=updatemaxprocs=0`（关动态更新）；**一旦手动设置 `GOMAXPROCS` 环境变量或调用 `runtime.GOMAXPROCS`，两个行为同时失效**。1.25 还提供 `runtime.SetDefaultGOMAXPROCS()` 用于恢复默认策略。
 
 | 场景 | 建议 |
 |---|---|
@@ -2965,6 +2978,8 @@ findRunnable 顺序：
 | `time.Ticker` 未 Stop | `defer ticker.Stop()` |
 
 **延伸**："goroutine 泄露"往往伴随"内存泄露"（G 持有栈与引用）。所以线上看到"goroutine 数上涨 + heap 上涨"要按同一根因排查。
+
+**新工具（1.26 实验 / 1.27 GA）**：`runtime/pprof` 新增 `goroutineleak` profile，端点 `/debug/pprof/goroutineleak`。它用 GC 可达性判断"阻塞在 channel/mutex/Cond 上且唤醒源不可达"的 goroutine，直接给出泄露现场，不需要人肉对比两次快照。局限：阻塞原语若通过全局变量可达，则识别不出来。
 
 ## 9.4 并发原语（Q43–Q50）
 
@@ -3752,7 +3767,7 @@ Go 的底层原理可以归纳成**四句话**：
 
 把上面四点讲清楚，再配上具体源码函数名和量化数据，任何一家的 Go 岗面试都能撑住。
 
-> **免责声明**：本文档为技术学习与面试准备材料，源码细节随版本演进（尤其 map 在 1.24 之后、timer 在 1.23 之后、GC 在 1.25 Green Tea 实验），实际结论请以对应版本的官方源码与 release notes 为准。
+> **免责声明**：本文档为技术学习与面试准备材料，源码细节随版本演进——本篇已知的三处代际分界是：**map 在 1.24 之后换 Swiss Table**、**timer 在 1.23 之后重写**、**GC 在 1.26 之后默认 Green Tea**（1.25 为实验），另有 `sync.Map` 在 1.24 换成 hash-trie。正文已标注这些分界；实际结论请以对应版本的官方源码与 release notes 为准（1.26/1.27：go.dev/doc/go1.26、go.dev/doc/go1.27）。
 
 
 

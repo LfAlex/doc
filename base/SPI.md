@@ -6,7 +6,17 @@
    SPI 全称为 (Service Provider Interface) ，是JDK内置的一种服务提供发现机制。SPI是一种动态替换发现的机制， 比如有个接口，想运行时动态的给它添加实现，你只需要添加一个实现。我们经常遇到的就是java.sql.Driver接口，其他不同厂商可以针对同一接口做出不同的实现，mysql和postgresql都有不同的实现提供给用户，而Java的SPI机制可以为某个接口寻找服务实现。
 ```
 
-![](C:\Users\63198\Desktop\SPI.jpg)
+原图缺失，按同样的语义重绘为下面的关系图（三个角色 + 配置文件）：
+
+```mermaid
+flowchart LR
+    C["调用方<br/>依赖 SPI 接口"] -->|"ServiceLoader.load(接口)"| L["ServiceLoader"]
+    L -->|"读取 META-INF/services/接口全限定名"| F["配置文件<br/>（每行一个实现类全名）"]
+    F -->|"反射实例化"| I1["实现方 A"]
+    F -->|"反射实例化"| I2["实现方 B"]
+    I1 -.->|"实现"| S["SPI 接口"]
+    I2 -.->|"实现"| S
+```
 
 ​       如上图所示，接口对应的抽象SPI接口；实现方实现SPI接口；调用方依赖SPI接口。
 

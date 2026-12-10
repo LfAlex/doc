@@ -1,0 +1,59 @@
+<svg viewBox="0 0 1000 680" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="1000" height="680" fill="#FFFFFF"/>
+  <text x="30" y="34" font-size="18" font-weight="700" fill="#1F2329">单轮协作时序：动作、回测、诊断、回灌</text>
+
+  <line x1="110" y1="102" x2="110" y2="630" stroke="#DEE3E8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="305" y1="102" x2="305" y2="630" stroke="#DEE3E8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="500" y1="102" x2="500" y2="630" stroke="#DEE3E8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="695" y1="102" x2="695" y2="630" stroke="#DEE3E8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="890" y1="102" x2="890" y2="630" stroke="#DEE3E8" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+  <rect x="35" y="56" width="150" height="46" rx="8" fill="#EAF2FF" stroke="#C3D9FA"/>
+  <text x="110" y="84" font-size="13" font-weight="700" fill="#1F2329" text-anchor="middle">AI 代理</text>
+  <rect x="230" y="56" width="150" height="46" rx="8" fill="#F7F8FA" stroke="#DEE3E8"/>
+  <text x="305" y="84" font-size="13" font-weight="700" fill="#1F2329" text-anchor="middle">编排器</text>
+  <rect x="425" y="56" width="150" height="46" rx="8" fill="#F7F8FA" stroke="#DEE3E8"/>
+  <text x="500" y="84" font-size="13" font-weight="700" fill="#1F2329" text-anchor="middle">回测引擎</text>
+  <rect x="620" y="56" width="150" height="46" rx="8" fill="#F7F8FA" stroke="#DEE3E8"/>
+  <text x="695" y="84" font-size="13" font-weight="700" fill="#1F2329" text-anchor="middle">诊断与门禁</text>
+  <rect x="815" y="56" width="150" height="46" rx="8" fill="#F7F8FA" stroke="#DEE3E8"/>
+  <text x="890" y="84" font-size="13" font-weight="700" fill="#1F2329" text-anchor="middle">实验登记</text>
+
+  <line x1="110" y1="146" x2="296" y2="146" stroke="#2E6BE6" stroke-width="1.5"/>
+  <polygon points="305,146 296,141.5 296,150.5" fill="#2E6BE6"/>
+  <text x="207" y="138" font-size="11" fill="#646A73" text-anchor="middle">① 提交动作 JSON</text>
+
+  <rect x="258" y="180" width="94" height="36" rx="6" fill="#FFFFFF" stroke="#9AA3AE" stroke-dasharray="4 3"/>
+  <text x="305" y="195" font-size="10" fill="#1F2329" text-anchor="middle">语法与白名单</text>
+  <text x="305" y="209" font-size="10" fill="#1F2329" text-anchor="middle">未来函数与去重</text>
+
+  <line x1="305" y1="252" x2="491" y2="252" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="500,252 491,247.5 491,256.5" fill="#9AA3AE"/>
+  <text x="402" y="244" font-size="11" fill="#646A73" text-anchor="middle">② 入队回测</text>
+
+  <line x1="500" y1="288" x2="686" y2="288" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="695,288 686,283.5 686,292.5" fill="#9AA3AE"/>
+  <text x="597" y="280" font-size="11" fill="#646A73" text-anchor="middle">③ 原始结果</text>
+
+  <line x1="695" y1="340" x2="119" y2="340" stroke="#2E6BE6" stroke-width="1.5"/>
+  <polygon points="110,340 119,335.5 119,344.5" fill="#2E6BE6"/>
+  <text x="402" y="332" font-size="11" fill="#2E6BE6" text-anchor="middle">④ 诊断包回灌（指标 归因 敏感性 显著性）</text>
+
+  <line x1="110" y1="404" x2="881" y2="404" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="890,404 881,399.5 881,408.5" fill="#9AA3AE"/>
+  <text x="470" y="396" font-size="11" fill="#646A73" text-anchor="middle">⑤ 检索相似历史实验</text>
+
+  <line x1="890" y1="448" x2="119" y2="448" stroke="#9AA3AE" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polygon points="110,448 119,443.5 119,452.5" fill="#9AA3AE"/>
+  <text x="470" y="440" font-size="11" fill="#646A73" text-anchor="middle">历史指标、失败原因与当时的批判</text>
+
+  <rect x="56" y="492" width="108" height="44" rx="6" fill="#FFFFFF" stroke="#9AA3AE" stroke-dasharray="4 3"/>
+  <text x="110" y="509" font-size="10" fill="#1F2329" text-anchor="middle">⑥ 生成批判</text>
+  <text x="110" y="524" font-size="10" fill="#1F2329" text-anchor="middle">或选择 stop</text>
+
+  <line x1="110" y1="572" x2="296" y2="572" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="305,572 296,567.5 296,576.5" fill="#9AA3AE"/>
+  <text x="207" y="564" font-size="11" fill="#646A73" text-anchor="middle">⑦ 下一轮动作</text>
+
+  <text x="30" y="616" font-size="11" fill="#8A9099">每完成一次 ② 到 ④ 的往返记一次 trial，试验次数进入目标函数；预算耗尽或收敛条件满足时由 ⑥ 触发 stop</text>
+</svg>

@@ -183,13 +183,13 @@ epoll操作过程需要上述三个函数，也正是通过三个函数完成Sel
 
 下图主流I/O多路复用机制的benchmark：
 
-![img](E:\doc\io\v2-b89e1b4d3869eff5ed1cfe3aec2512eb_720w.jpg)
+![img](v2-b89e1b4d3869eff5ed1cfe3aec2512eb_720w.jpg)
 
 当并发fd较小时，Select、Poll、Epoll的响应效率想差无几，甚至Select和Poll更胜一筹。但是当并发连接（fd）较多时，Epoll的优势便真正展现出来。
 
 下面一张表格总结三种模式的区别：
 
-![img](E:\doc\io\v2-b23f9ccc4a82c26cc447779aa4427a0e_720w.jpg)
+![img](v2-b23f9ccc4a82c26cc447779aa4427a0e_720w.jpg)
 
 通过上述的一些总结，希望我们对I/O多路复用的Select、Poll、Epoll机制有一个更深刻的认识。也要明白为什么epoll会成为Linux平台下实现高性能网络服务器的首选I/O多路复用机制。
 

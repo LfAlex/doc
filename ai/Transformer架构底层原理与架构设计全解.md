@@ -557,10 +557,10 @@ flowchart LR
 
 **算术强度（Arithmetic Intensity）推导**（面试高频）：
 
-- Decode 每生成 1 token：计算 $\approx 2N$ FLOPs；访存 $\approx 2N$ 字节（fp16 权重）+ KV。
-- 算术强度 $\approx \frac{2N}{2N\cdot 2} = 0.5$ FLOP/Byte（fp16）。
-- H100 的算力/带宽比约 $1000\ \text{TFLOPS} / 3.3\ \text{TB/s}\approx 300$ FLOP/Byte。
-- **差距 600 倍** → decode 是彻底的 **memory-bound**，GPU 算力 99% 在空转。
+- Decode 每生成 1 token：计算 $\approx 2N$ FLOPs（$N$ 为参数量，每个参数一次乘加算 2 FLOPs）；访存 $\approx 2N$ 字节（fp16 权重，每参数 2 字节）+ KV。
+- 算术强度 $\approx \frac{2N\ \text{FLOPs}}{2N\ \text{Bytes}} = 1$ FLOP/Byte（fp16；bf16 同为 2 字节，结论相同）。
+- H100 的算力/带宽比约 $1000\ \text{TFLOPS} / 3.35\ \text{TB/s}\approx 300$ FLOP/Byte。
+- **差距约 300 倍** → decode 是彻底的 **memory-bound**，算力利用率不足 1%，GPU 算力单元基本在等数据。
 
 这一条推论链条极其重要：**为什么 batch 越大吞吐越高**（权重读取被摊薄，算术强度随 batch 线性上升，直到转为 compute-bound）→ **为什么长上下文慢**（KV 读取量线性增长）→ **为什么量化对 decode 提速明显**（直接减少字节数）→ **为什么投机解码有效**（一次前向验证 k 个 token，把 memory-bound 变成更接近 compute-bound）。
 
@@ -1427,10 +1427,10 @@ def attention(q, k, v, mask=None, dropout_p=0.0):
 **Decode**：每步只 1 个 token，要读**全部权重 + 全部 KV**，计算只有 $2N$ FLOPs → **memory-bound**。算术强度：
 
 $$
-\text{AI}=\frac{2N\ \text{FLOPs}}{2N\cdot\text{bytes}}=\frac{1}{\text{bytes}}\approx0.5\ \text{FLOP/B（fp16）}
+\text{AI}=\frac{2N\ \text{FLOPs}}{2N\ \text{Bytes}}=1\ \text{FLOP/B（fp16：每参数 2 FLOPs / 2 字节）}
 $$
 
-H100 的机器平衡点约 $1000\text{TFLOPs}/3.35\text{TB/s}\approx300\ \text{FLOP/B}$。**差 600 倍** → decode 时算力单元 99% 闲置，等数据。
+H100 的机器平衡点约 $1000\text{TFLOPs}/3.35\text{TB/s}\approx300\ \text{FLOP/B}$。**差约 300 倍** → decode 时算力单元 99% 以上时间在等数据。
 
 **Roofline 模型**：性能 $\min(\text{峰值算力},\ \text{AI}\times\text{带宽})$。AI < 平衡点 → 落在带宽斜线上（decode）；AI 大 → 落在算力平台上（prefill/训练）。
 
@@ -1759,7 +1759,7 @@ $$
 | Chinchilla | $D_{opt}\approx20N$，$N_{opt}\approx\sqrt{C/120}$ |
 | SwiGLU FFN 维 | $d_{ff}=8d/3$ |
 | RoPE 相对性 | $q^\top R_{\Theta,n-m}k$ |
-| 算术强度 | $1/\text{bytes}\approx0.5$ FLOP/B（fp16 decode） |
+| 算术强度 | $\approx 1$ FLOP/B（fp16 decode：2N FLOPs ÷ 2N 字节） |
 | RMSNorm | $x/\sqrt{\text{mean}(x^2)+\epsilon}\odot g$ |
 
 ### 8.2 关键数字速查（面试报数字最显专业）

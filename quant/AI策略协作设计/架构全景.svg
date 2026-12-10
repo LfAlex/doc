@@ -1,0 +1,95 @@
+<svg viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="1040" height="660" fill="#FFFFFF"/>
+  <text x="24" y="34" font-size="18" font-weight="700" fill="#1F2329">AI 在量化系统中的协作位置</text>
+
+  <rect x="24" y="56" width="104" height="560" rx="12" fill="#F7F8FA" stroke="#E3E7EC" stroke-dasharray="4 3"/>
+  <text x="76" y="84" font-size="13" font-weight="700" fill="#646A73" text-anchor="middle">人工闸门</text>
+  <rect x="34" y="100" width="84" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="76" y="127" font-size="12" fill="#1F2329" text-anchor="middle">动作审核</text>
+  <rect x="34" y="156" width="84" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="76" y="183" font-size="12" fill="#1F2329" text-anchor="middle">锁箱放行</text>
+  <rect x="34" y="212" width="84" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="76" y="239" font-size="12" fill="#1F2329" text-anchor="middle">实盘调整</text>
+  <text x="76" y="300" font-size="11" fill="#8A9099" text-anchor="middle">人保留</text>
+  <text x="76" y="318" font-size="11" fill="#8A9099" text-anchor="middle">最终裁决</text>
+  <text x="76" y="348" font-size="11" fill="#8A9099" text-anchor="middle">AI 只有</text>
+  <text x="76" y="366" font-size="11" fill="#8A9099" text-anchor="middle">建议权</text>
+
+  <rect x="160" y="56" width="830" height="100" rx="12" fill="#EAF2FF" stroke="#C3D9FA"/>
+  <text x="176" y="82" font-size="13" font-weight="700" fill="#2E6BE6">研究层 · AI 代理</text>
+  <rect x="176" y="96" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#C3D9FA"/>
+  <text x="304" y="114" font-size="13" fill="#1F2329" text-anchor="middle">假设生成</text>
+  <text x="304" y="131" font-size="11" fill="#646A73" text-anchor="middle">读研报公告与异象</text>
+  <rect x="445" y="96" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#C3D9FA"/>
+  <text x="573" y="114" font-size="13" fill="#1F2329" text-anchor="middle">表达式实现</text>
+  <text x="573" y="131" font-size="11" fill="#646A73" text-anchor="middle">落成 DSL 与参数补丁</text>
+  <rect x="714" y="96" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#C3D9FA"/>
+  <text x="842" y="114" font-size="13" fill="#1F2329" text-anchor="middle">诊断批判</text>
+  <text x="842" y="131" font-size="11" fill="#646A73" text-anchor="middle">解释失效并提出变异</text>
+
+  <rect x="160" y="180" width="830" height="100" rx="12" fill="#F7F8FA" stroke="#E3E7EC"/>
+  <text x="176" y="206" font-size="13" font-weight="700" fill="#1F2329">控制层 · 编排器（复用现有任务管理）</text>
+  <rect x="176" y="220" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="271" y="238" font-size="13" fill="#1F2329" text-anchor="middle">动作解析</text>
+  <text x="271" y="255" font-size="11" fill="#646A73" text-anchor="middle">JSON 校验与去重</text>
+  <rect x="379" y="220" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="474" y="238" font-size="13" fill="#1F2329" text-anchor="middle">静态四查</text>
+  <text x="474" y="255" font-size="11" fill="#646A73" text-anchor="middle">未来函数与复杂度</text>
+  <rect x="582" y="220" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="677" y="238" font-size="13" fill="#1F2329" text-anchor="middle">预算限流</text>
+  <text x="677" y="255" font-size="11" fill="#646A73" text-anchor="middle">token 与 trial 配额</text>
+  <rect x="785" y="220" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="880" y="238" font-size="13" fill="#1F2329" text-anchor="middle">实验登记</text>
+  <text x="880" y="255" font-size="11" fill="#646A73" text-anchor="middle">全量留痕与检索</text>
+
+  <rect x="160" y="304" width="830" height="100" rx="12" fill="#F7F8FA" stroke="#E3E7EC"/>
+  <text x="176" y="330" font-size="13" font-weight="700" fill="#1F2329">执行层 · 回测与评估</text>
+  <rect x="176" y="344" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="304" y="362" font-size="13" fill="#1F2329" text-anchor="middle">回测引擎</text>
+  <text x="304" y="379" font-size="11" fill="#646A73" text-anchor="middle">同输入必须同输出</text>
+  <rect x="445" y="344" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="573" y="362" font-size="13" fill="#1F2329" text-anchor="middle">诊断包生成</text>
+  <text x="573" y="379" font-size="11" fill="#646A73" text-anchor="middle">结构化指标与归因</text>
+  <rect x="714" y="344" width="256" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="842" y="362" font-size="13" fill="#1F2329" text-anchor="middle">门禁判定</text>
+  <text x="842" y="379" font-size="11" fill="#646A73" text-anchor="middle">DSR 成本 相关性</text>
+
+  <rect x="160" y="428" width="830" height="100" rx="12" fill="#F7F8FA" stroke="#E3E7EC"/>
+  <text x="176" y="454" font-size="13" font-weight="700" fill="#1F2329">数据与记忆层</text>
+  <rect x="176" y="468" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="271" y="486" font-size="13" fill="#1F2329" text-anchor="middle">PIT 数据</text>
+  <text x="271" y="503" font-size="11" fill="#646A73" text-anchor="middle">行情 财务 状态</text>
+  <rect x="379" y="468" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="474" y="486" font-size="13" fill="#1F2329" text-anchor="middle">因子库</text>
+  <text x="474" y="503" font-size="11" fill="#646A73" text-anchor="middle">表达式与生命周期</text>
+  <rect x="582" y="468" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="677" y="486" font-size="13" fill="#1F2329" text-anchor="middle">实验登记表</text>
+  <text x="677" y="503" font-size="11" fill="#646A73" text-anchor="middle">每次尝试与结论</text>
+  <rect x="785" y="468" width="190" height="44" rx="8" fill="#FFFFFF" stroke="#DEE3E8"/>
+  <text x="880" y="486" font-size="13" fill="#1F2329" text-anchor="middle">失败知识库</text>
+  <text x="880" y="503" font-size="11" fill="#646A73" text-anchor="middle">已放弃的方向</text>
+
+  <line x1="580" y1="156" x2="580" y2="172" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="580,180 575.5,171 584.5,171" fill="#9AA3AE"/>
+  <text x="592" y="171" font-size="11" fill="#646A73">动作 JSON 与经济假设</text>
+
+  <line x1="580" y1="280" x2="580" y2="296" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="580,304 575.5,295 584.5,295" fill="#9AA3AE"/>
+  <text x="592" y="295" font-size="11" fill="#646A73">回测任务：代码哈希 数据版本</text>
+
+  <line x1="580" y1="404" x2="580" y2="420" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="580,428 575.5,419 584.5,419" fill="#9AA3AE"/>
+  <text x="592" y="419" font-size="11" fill="#646A73">结果与指标落库</text>
+
+  <line x1="580" y1="528" x2="580" y2="548" stroke="#9AA3AE" stroke-width="1.5"/>
+  <polygon points="580,556 575.5,547 584.5,547" fill="#9AA3AE"/>
+  <text x="592" y="545" font-size="11" fill="#646A73">按目标函数打分</text>
+
+  <polyline points="990,354 1010,354 1010,106 999,106" fill="none" stroke="#2E6BE6" stroke-width="1.5"/>
+  <polygon points="990,106 999,101.5 999,110.5" fill="#2E6BE6"/>
+  <text x="1024" y="230" font-size="11" fill="#2E6BE6" text-anchor="middle" transform="rotate(90 1024 230)">诊断包回灌</text>
+
+  <rect x="160" y="556" width="830" height="60" rx="12" fill="#FFF8E8" stroke="#F0DFB8"/>
+  <text x="176" y="579" font-size="12" fill="#1F2329">训练目标 R = DSR(验证窗 Sharpe, 试验次数) − λ1·换手 − λ2·相关性超额 − λ3·复杂度</text>
+  <text x="176" y="599" font-size="11" fill="#646A73">任一门禁不通过（DSR 低于 0.95、费用放大 1.5 倍后失效、相关性高于 0.7）即判该次实验无效</text>
+</svg>

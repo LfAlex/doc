@@ -1,14 +1,144 @@
-Codeing Security
+# 应用安全基线：从"11 条纪律"到可执行的控制点
 
-1. input validation
-2. Protect source code,do not publisher our code in any public repo
-3. do not commit password or api key in GitHub repo
-4. Don't leak our staging environment info, don't mention in StackOverflow, CSDN, etc..
-5. Don't give anyone all access
-6. Don’t publicly talk about the weaknesses or loopholes of our systems
-7. Be careful of what you log, mask out PII before logging
-8. lock your screen when you leave your desk
-9. Use a password with high complexity
-10. don't save key text in project 
-11. use secure Dependences
+> 定位：原笔记是 11 条编码安全纪律（清单式），本文把它们翻成**工程上可落地的控制点**：每条给出"为什么"、"怎么做"、"怎么验证"，并映射到 OWASP Top 10 (2021)。
+> 相关：`tools/SonarQube.md`（静态扫描）、`tools/Jenkins.md`（流水线门禁）、`docker&k8s/jfrog.md`（依赖与制品）。
 
+## 目录
+
+- 一、先看风险地图（OWASP Top 10 2021）
+- 二、11 条纪律逐条落地
+- 三、密钥管理：最容易被做错的一环
+- 四、依赖与供应链安全
+- 五、日志与数据分级
+- 六、落地节奏：从"靠人记"到"靠流水线拦"
+- 七、自检表
+
+## 一、先看风险地图
+
+| OWASP 2021 | 典型表现 | 对应本文纪律 |
+|---|---|---|
+| A01 访问控制失效 | 越权查他人订单、IDOR | 5 |
+| A02 加密机制失效 | 明文存密码、弱哈希、硬编码密钥 | 3、9、10 |
+| A03 注入 | SQL 拼接、命令注入、XSS | 1 |
+| A04 不安全设计 | 无速率限制、业务逻辑可绕过 | 1、6 |
+| A05 安全配置错误 | 默认口令、debug 开启、错误栈外泄 | 4、6 |
+| A06 脆弱与过时组件 | Log4Shell 类漏洞 | 11 |
+| A07 身份鉴别失效 | 撞库、会话固定 | 8、9 |
+| A08 数据完整性失效 | 反序列化、CI 产物被替换 | 2、11 |
+| A09 日志监控失效 | 无审计日志、日志含 PII | 7 |
+| A10 SSRF | 服务端请求任意 URL | 1 |
+
+## 二、11 条纪律逐条落地
+
+**1. 输入校验（Input Validation）**
+
+- 原则：**白名单优先**（允许什么）而非黑名单（禁止什么）；在**服务端**校验，前端校验只是体验。
+- 三类必做：类型与长度（防溢出/超长）、格式（正则，注意 ReDoS——避免嵌套量词）、业务范围（金额 > 0、状态机合法迁移）。
+- 注入防护的根本不是"过滤引号"，而是**参数化查询**（`PreparedStatement` / ORM 绑定参数）；命令执行禁用字符串拼接（`Runtime.exec(String[])` 而非单字符串）。
+- 验证方式：对每个入口做一次 fuzz（超长、特殊字符、负数、`null`、数组代替对象）。
+
+**2. 保护源码，不公开仓库**
+
+- 私有仓库 + 最小可见范围；`git remote` 定期审计是否误推到公开源。
+- 提交前钩子拦截敏感文件名：`.env`、`*.pem`、`*.jks`、`id_rsa`。
+- 泄露后的处置顺序：**先吊销密钥 → 再清历史**（`git filter-repo`），因为历史里的密钥已视为泄露。
+
+**3. 不提交密码/API Key**
+
+- 用环境变量或配置中心（见 `freamwork/配置中心深度笔记`），本地用 `.env`（必须 `.gitignore`）。
+- 平台侧开 secret scanning（GitHub/GitLab 均有），并接 CI 阻断。
+
+**4. 不泄露预发/测试环境信息**
+
+- 预发域名不要用可枚举命名（`staging-公司名.com`），不要在任何问答社区贴内网截图（含 IP、库名、报错栈）。
+- 错误响应统一结构，**不回传堆栈**（`server.error.include-stacktrace=never`）。
+
+**5. 不给任何人全权限**
+
+- 生产库/云账号：按角色最小权限，写操作走审批；**禁止共享 root/管理员账号**。
+- 数据库账号按服务拆分（读写分离账号、只读报表账号），避免"一个账号连所有库"。
+- 定期做权限复核（离职、转岗、临时授权到期），临时授权必须带过期时间。
+
+**6. 不公开谈论系统弱点**
+
+- 漏洞披露走内部渠道（安全团队/工单），对外统一口径。
+- 生产事故复盘文档限内部，且隐去可利用细节（如具体 payload）。
+
+**7. 日志谨慎，PII 脱敏**
+
+- 手机号、身份证、银行卡、地址、邮箱必须脱敏（保留前 3 后 4 或哈希）。
+- **禁止打印**：密码（含密文）、token、cookie、完整请求体（含证件照 base64）。
+- 日志分级：业务日志不含敏感信息，审计日志单独存储并防篡改（append-only）。
+
+**8. 离开锁屏**
+
+- 桌面 5 分钟自动锁；笔记本启用磁盘加密（BitLocker/FileVault）；公共场合注意肩窥。
+
+**9. 高复杂度密码**
+
+- 长度优先于复杂度（≥ 12 位），禁止跨站复用（用密码管理器）；开 MFA。
+- 服务端存储：**bcrypt / scrypt / Argon2**，绝不用 MD5/SHA1（含加盐也不行——它们太快）。参数建议 bcrypt cost ≥ 10。
+
+**10. 不在项目里存密钥文本**
+
+- 配置文件里只放占位符，真实值来自环境变量/密钥管理服务（Vault、KMS、K8s Secret）。
+- CI 里用平台凭据（masked variable），不要 `echo $TOKEN`。
+- 密钥轮换要有流程：颁发 → 双活期 → 吊销旧值。
+
+**11. 使用安全的依赖**
+
+- 锁版本（`package-lock.json`/`Gemfile.lock`/`pom` 定版），禁止动态版本（`^`、`latest`）。
+- 接 SCA 扫描（Dependabot / OWASP Dependency-Check / Xray），高危阻断合并。
+- 引入新依赖前看三件事：维护活跃度、下载量、是否有已知 CVE。
+
+## 三、密钥管理：最容易被做错的一环
+
+三个层级，按团队规模选：
+
+| 方案 | 适用 | 要点 |
+|---|---|---|
+| 环境变量 + 平台 Secret | 小团队/单云 | CI 里 masked；容器用 Secret 挂载而非 env（env 会进 `/proc`） |
+| 配置中心加密 | 已有 Nacos/Apollo | 开启加密插件，密钥本身来自 KMS |
+| 专用密钥管理（Vault/KMS） | 多环境多团队 | 动态凭据（短 TTL）、审计日志、租约续期 |
+
+**反模式**：把密钥写在 Dockerfile 的 `ENV`（镜像层里永久可见）、写在 helm values 明文（进 git）、写在日志里（`log.info("token={}", token)`）。
+
+## 四、依赖与供应链安全
+
+四道闸门：
+
+1. **来源可信**：只从公司制品库（`jfrog.md` 的 virtual 仓库）拉依赖，禁止直连公网。
+2. **版本锁定**：lock 文件进版本库，晋级不重建（保证"测过的就是发布的"）。
+3. **漏洞扫描**：SCA 在 CI 里跑，按 CVSS + 可达性定优先级（不是所有 CVE 都可利用）。
+4. **产物签名**：镜像签名（cosign）、SBOM 生成（CycloneDX），部署时验签。
+
+## 五、日志与数据分级
+
+按敏感度分四级，决定"能不能进日志"：
+
+| 级别 | 例子 | 日志策略 |
+|---|---|---|
+| L1 公开 | 商品名、页面 ID | 可明文 |
+| L2 内部 | 内部接口名、traceId | 可明文，限内部系统 |
+| L3 个人 | 手机号、邮箱、地址 | 必须脱敏 |
+| L4 敏感 | 身份证、银行卡、密码、token | **禁止落日志**，仅记哈希/后四位 |
+
+## 六、落地节奏：从"靠人记"到"靠流水线拦"
+
+1. **第一周**：`.gitignore` + pre-commit（secret 扫描）+ 统一错误响应（去堆栈）。
+2. **第一个月**：CI 接入 SAST（SonarQube）+ SCA（Dependabot/Xray），高危阻断。
+3. **第一季度**：密钥迁到配置中心/KMS，权限复核一遍，日志脱敏中间件上线。
+4. **持续**：每季度一次权限审计 + 依赖升级窗口 + 一次渗透测试（或红蓝对抗）。
+
+## 七、自检表
+
+- [ ] 所有 SQL 都是参数化，无字符串拼接
+- [ ] 所有对外接口有鉴权 + 越权校验（不仅是"登录了"）
+- [ ] 密码用 bcrypt/Argon2 存储，cost ≥ 10
+- [ ] 仓库无密钥（含历史），已开 secret scanning
+- [ ] 生产错误响应不含堆栈与内网信息
+- [ ] 日志中 L3/L4 数据已脱敏
+- [ ] 依赖有 lock 文件，SCA 已接入
+- [ ] 生产账号无共享，临时权限带过期
+- [ ] 云存储桶/数据库无公网裸奔（安全组最小开放）
+- [ ] 有速率限制与账号锁定（防撞库）
